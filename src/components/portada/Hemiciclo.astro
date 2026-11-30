@@ -1,0 +1,197 @@
+---
+// Reparto de los 350 escaños del Congreso tras el 29N (fase «después»). Datos en lib/resultados.ts.
+// Dos vistas del mismo dato, a elegir:
+// - Escaño a escaño: un punto por escaño; cada candidatura ocupa una cuña, por orden de escaños.
+// - Bloques: un bloque por candidatura y, por dentro, el reparto de 2023 para comparar.
+// La leyenda es también la versión en texto. Al pasar por el gráfico o la leyenda se resalta la candidatura.
+import Solo from './Solo.astro';
+import { solo } from '../../lib/fases';
+import { RESULTADOS, hemiciclo } from '../../lib/resultados';
+import { datos, fecha } from '../../lib/datos';
+const d = await datos();
+const porId = new Map(d.partidos.map((p) => [p.id, p]));
+const R = RESULTADOS;
+const cands = R.candidaturas.map((c) => {
+  const p = c.partido ? porId.get(c.partido) : undefined;
+  return { ...c, nombreWeb: p ? p.data.nombre : c.siglas, color: p ? p.data.color : c.color!, href: p ? `/partidos/${p.id}/` : undefined };
+});
+const esc = (n: number) => `${n} ${n === 1 ? 'escaño' : 'escaños'}`;
+const num = new Intl.NumberFormat('es-ES');
+const pct = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+const hora = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' }).format(R.actualizado);
+
+// --- Puntos ---
+const { puntos, radioPunto, interior } = hemiciclo(R.total);
+let k = 0;
+const grupos = cands.map((c) => { const ps = puntos.slice(k, k + c.escanos); k += c.escanos; return ps; });
+const E = 100; // escala del SVG de puntos
+// Zona sensible de cada cuña: los puntos con un trazo transparente que tapa el hueco entre ellos.
+const sensible = (radioPunto * 0.9 * E).toFixed(2);
+
+// --- Bloques ---
+// Semicírculo de radio 300 (≈ px a ancho de escritorio, así los textos en rem salen a su tamaño).
+const B = 300;
+const ANILLO = { ahora: [0.7, 1], antes: [0.4, 0.64] } as const;
+const pos = (r: number, a: number) => `${(r * B * Math.cos(a)).toFixed(2)} ${(-r * B * Math.sin(a)).toFixed(2)}`;
+const cuna = (desde: number, hasta: number, [ri, re]: readonly [number, number]) => {
+  const a0 = Math.PI * (1 - desde / R.total), a1 = Math.PI * (1 - hasta / R.total);
+  return `M${pos(re, a0)} A${re * B} ${re * B} 0 0 1 ${pos(re, a1)} L${pos(ri, a1)} A${ri * B} ${ri * B} 0 0 0 ${pos(ri, a0)}Z`;
+};
+const bloques = (lista: { escanos: number }[], anillo: readonly [number, number]) => {
+  let acum = 0;
+  return lista.map((c) => {
+    const desde = acum; acum += c.escanos;
+    const medio = Math.PI * (1 - (desde + c.escanos / 2) / R.total), rm = (anillo[0] + anillo[1]) / 2;
+    return { d: cuna(desde, acum, anillo), tx: rm * B * Math.cos(medio), ty: -rm * B * Math.sin(medio), etiqueta: c.escanos >= 25 };
+  });
+};
+const ahora = bloques(cands, ANILLO.ahora);
+const ant = R.anterior.candidaturas.map((c) => {
+  const i = c.igual ? cands.findIndex((x) => x.siglas === c.igual) : -1;
+  return { ...c, i, color: i >= 0 ? cands[i].color : c.color! };
+});
+const antes = bloques(ant, ANILLO.antes);
+const soloAntes = ant.filter((c) => c.i < 0);
+const resumen = cands.map((c) => `${c.nombreWeb} ${c.escanos}`).join(', ');
+---
+<Solo fases="despues"><section class="hemi-sec pad" aria-labelledby="h-congreso" {...solo('despues')}>
+  <div class="sec-h">
+    <h2 class="cond" id="h-congreso">El nuevo<br class="br-g" /> Congreso</h2>
+    <p>Cómo quedan repartidos los {R.total} escaños según el escrutinio {R.provisional ? 'provisional' : 'definitivo'} del {R.fuente} ({pct.format(R.escrutado)} % escrutado). {R.provisional ? 'El definitivo lo hacen las juntas electorales en los próximos días y puede mover algún escaño.' : ''}</p>
+  </div>
+  <div class="hemi" data-hemi data-modo="puntos">
+    <figure class="hemi-fig">
+      <div class="vista hemi-vista" role="group" aria-label="Tipo de gráfico">
+        <button type="button" data-modo-btn="puntos" aria-pressed="true">Escaño a escaño</button>
+        <button type="button" data-modo-btn="bloques" aria-pressed="false">Bloques y 2023</button>
+      </div>
+
+      <div class="hemi-dib hemi-puntos">
+        <svg viewBox={`${-1.04 * E} ${-1.06 * E} ${2.08 * E} ${1.1 * E}`} role="img" aria-label={`Reparto de los ${R.total} escaños del Congreso: ${resumen}. La mayoría absoluta es de ${R.mayoria}.`}>
+          <line class="hemi-may" x1="0" x2="0" y1={-(interior - 0.04) * E} y2={-1.05 * E} />
+          {grupos.map((ps, i) => (
+            <g data-c={i} fill={cands[i].color} stroke-width={sensible}>
+              <title>{cands[i].nombreWeb}: {esc(cands[i].escanos)}</title>
+              {ps.map((p) => <circle cx={(p.x * E).toFixed(2)} cy={(p.y * E).toFixed(2)} r={(radioPunto * E).toFixed(2)} />)}
+            </g>
+          ))}
+        </svg>
+        <div class="hemi-centro" aria-hidden="true"><b class="cond">{R.total}</b><span>escaños</span></div>
+      </div>
+
+      <div class="hemi-dib hemi-bloques" hidden>
+        <svg viewBox={`${-1.02 * B} ${-1.04 * B} ${2.04 * B} ${1.14 * B}`} role="img" aria-label={`Reparto de los ${R.total} escaños del Congreso por candidatura, en 2026 (${resumen}) y, por dentro, en 2023 (${ant.map((c) => `${c.siglas} ${c.escanos}`).join(', ')}). La mayoría absoluta es de ${R.mayoria}.`}>
+          {ahora.map((b, i) => (
+            <g data-c={i}>
+              <title>{cands[i].nombreWeb}: {esc(cands[i].escanos)} en 2026</title>
+              <path d={b.d} fill={cands[i].color} />
+              {b.etiqueta && <text x={b.tx.toFixed(1)} y={b.ty.toFixed(1)}>{cands[i].escanos}</text>}
+            </g>
+          ))}
+          {antes.map((b, j) => (
+            <g data-c={ant[j].i >= 0 ? ant[j].i : `a${j}`}>
+              <title>{ant[j].siglas}: {esc(ant[j].escanos)} en 2023</title>
+              <path d={b.d} fill={ant[j].color} />
+              {b.etiqueta && <text x={b.tx.toFixed(1)} y={b.ty.toFixed(1)}>{ant[j].escanos}</text>}
+            </g>
+          ))}
+          <line class="hemi-may" x1="0" x2="0" y1={-0.3 * B} y2={-1.03 * B} />
+          <text class="hemi-anio" x={-0.85 * B} y={0.08 * B}>2026</text>
+          <text class="hemi-anio" x={0.85 * B} y={0.08 * B}>2026</text>
+          <text class="hemi-anio antes" x={-0.52 * B} y={0.08 * B}>2023</text>
+          <text class="hemi-anio antes" x={0.52 * B} y={0.08 * B}>2023</text>
+        </svg>
+        <div class="hemi-centro chico" aria-hidden="true"><span>Mayoría</span><span>{R.mayoria} escaños</span></div>
+      </div>
+
+      <figcaption class="hemi-cap">
+        <span class="hemi-maytxt"><i aria-hidden="true"></i>Mayoría absoluta: <b>{R.mayoria}</b></span>
+        <span>{R.fuente} · {fecha(R.actualizado)}, {hora} · Participación {pct.format(R.participacion)} %</span>
+        <span class="hemi-antes" hidden>Por dentro, las elecciones del {R.anterior.fecha}. Solo en 2023: {soloAntes.map((c, n) => <><i class="sw" style={`background:${c.color}`} aria-hidden="true"></i>{c.siglas} {c.escanos}{n < soloAntes.length - 1 ? ' · ' : ''}</>)}</span>
+      </figcaption>
+    </figure>
+    <ol class="hemi-ley" aria-label="Escaños por candidatura">
+      {cands.map((c, i) => (
+        <li data-c={i} title={c.nombre}>
+          <i class="sw" style={`background:${c.color}`} aria-hidden="true"></i>
+          {c.href ? <a href={c.href}>{c.nombreWeb}</a> : <span>{c.nombreWeb}</span>}
+          <b class="cond">{c.escanos}</b>
+          <small>{pct.format(c.porcentaje)} % · {num.format(c.votos)} votos{c.escanos2023 !== undefined && <span class="hemi-antes" hidden> · {c.escanos2023} en 2023</span>}</small>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="hemi-pie">Solo aparecen las candidaturas con escaño, con su nombre y color en la web del {R.fuente}, salvo los partidos de esta web, que llevan los suyos. % sobre votos válidos. La comparación con 2023 es la de Interior, que solo enlaza las candidaturas que considera la misma. <a href={R.url} target="_blank" rel="noopener">Resultados oficiales <span class="arrow">→</span></a></p>
+</section></Solo>
+
+<style>
+  .hemi-sec { padding-top: var(--sec); background: var(--bg) }
+  /* Filete gris claro al ancho del contenido: separa esta sección de la siguiente, que también es blanca. */
+  .hemi-sec::after { content: ""; display: block; height: 1px; margin-top: var(--sec); background: var(--hair) }
+  .hemi { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 4cqi, 80px); align-items: start }
+  .hemi-fig { margin: 0; display: grid; gap: 14px }
+  .hemi-vista { justify-self: start }
+  .hemi-dib { position: relative }
+  .hemi-dib[hidden] { display: none }
+  .hemi-dib svg { display: block; width: 100%; height: auto; overflow: visible }
+  .hemi-dib g { transition: opacity .15s }
+  /* Puntos: el trazo transparente agranda la zona sensible y tapa los huecos entre puntos. */
+  .hemi-puntos g { stroke: transparent }
+  .hemi-may { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none }
+  /* Bloques: 2 px de blanco entre bloques. */
+  .hemi-bloques path { stroke: var(--bg); stroke-width: 1.5; vector-effect: non-scaling-stroke }
+  .hemi-bloques text { fill: #fff; font-family: var(--cond); font-weight: 900; font-size: 1.75rem; text-anchor: middle; dominant-baseline: central; pointer-events: none }
+  .hemi-bloques .hemi-anio { fill: var(--ink); font-family: var(--sans); font-weight: 700; font-size: .9375rem }
+  .hemi-bloques .hemi-anio.antes { fill: var(--ink2); font-weight: 500 }
+  .hemi-centro { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); display: grid; justify-items: center; line-height: 1; pointer-events: none }
+  .hemi-centro b { font-size: clamp(2.5rem, 6cqi, 5.5rem); font-weight: 900 }
+  .hemi-centro span { font-size: .875rem; color: var(--ink2) }
+  .hemi-centro.chico { bottom: 14%; gap: 4px; text-align: center }
+  .hemi-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: .875rem; color: var(--mute) }
+  .hemi-cap .hemi-antes { flex-basis: 100% }
+  .hemi-cap .sw { display: inline-block; width: .625rem; height: .625rem; border-radius: 50%; margin-right: 5px }
+  .hemi-maytxt { color: var(--ink); display: inline-flex; align-items: center; gap: 8px }
+  .hemi-maytxt i { width: 0; height: 1rem; border-left: 1.5px dashed var(--ink) }
+  .hemi-ley { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--hair) }
+  .hemi-ley li { display: grid; grid-template-columns: .875rem minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--hair); transition: opacity .15s }
+  .hemi-ley .sw { width: .875rem; height: .875rem; border-radius: 50% }
+  .hemi-ley a, .hemi-ley > li > span { font-weight: 650; overflow-wrap: anywhere }
+  .hemi-ley a { color: inherit; text-decoration: none }
+  .hemi-ley a:hover { text-decoration: underline }
+  .hemi-ley b { font-size: 1.75rem; font-weight: 900; line-height: 1; grid-row: span 2; text-align: right; font-variant-numeric: tabular-nums }
+  .hemi-ley small { grid-column: 2; font-size: .8125rem; color: var(--mute) }
+  .hemi[data-foco] [data-c]:not(.foco) { opacity: .2 }
+  .hemi-pie { margin: clamp(20px, 2.5cqi, 36px) 0 0; font-size: .875rem; color: var(--mute); max-width: 80ch }
+  .hemi-pie a { color: var(--ink); font-weight: 650; white-space: nowrap }
+  @container site (max-width: 900px) { .hemi { grid-template-columns: 1fr } }
+  @container site (max-width: 600px) { .hemi-bloques text { font-size: 2.5rem } .hemi-bloques .hemi-anio { font-size: 1.75rem } }
+</style>
+
+<script>
+  for (const hemi of document.querySelectorAll<HTMLElement>('[data-hemi]')) {
+    // Resalta una candidatura al pasar (o enfocar) su parte del gráfico o su fila de la leyenda.
+    // Entre dos elementos no se desmarca: solo al salir del gráfico o de la leyenda.
+    const marcar = (i: string | null) => {
+      if (i === null) delete hemi.dataset.foco; else hemi.dataset.foco = i;
+      hemi.querySelectorAll<HTMLElement | SVGElement>('[data-c]').forEach((el) => el.classList.toggle('foco', el.dataset.c === i));
+    };
+    const de = (e: Event) => (e.target as Element).closest<HTMLElement | SVGElement>('[data-c]')?.dataset.c ?? null;
+    hemi.querySelectorAll('.hemi-dib, .hemi-ley').forEach((zona) => {
+      zona.addEventListener('pointerover', (e) => { const i = de(e); if (i !== null) marcar(i); });
+      zona.addEventListener('pointerleave', () => marcar(null));
+    });
+    hemi.addEventListener('focusin', (e) => marcar(de(e)));
+    hemi.addEventListener('focusout', () => marcar(null));
+
+    // Cambio de vista: puntos o bloques con 2023.
+    const botones = [...hemi.querySelectorAll<HTMLButtonElement>('[data-modo-btn]')];
+    const poner = (modo: string) => {
+      hemi.dataset.modo = modo;
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modoBtn === modo)));
+      hemi.querySelector<HTMLElement>('.hemi-puntos')!.hidden = modo !== 'puntos';
+      hemi.querySelector<HTMLElement>('.hemi-bloques')!.hidden = modo !== 'bloques';
+      hemi.querySelectorAll<HTMLElement>('.hemi-cap .hemi-antes, .hemi-ley .hemi-antes').forEach((el) => (el.hidden = modo !== 'bloques'));
+    };
+    botones.forEach((b) => b.addEventListener('click', () => poner(b.dataset.modoBtn!)));
+  }
+</script>
