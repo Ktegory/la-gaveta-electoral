@@ -43,8 +43,9 @@ export const ENLACES = {
   // Consulta de mesa y local electoral del INE: sin identificarse; pide provincia, municipio e inicial del primer apellido.
   mesa: 'https://sede.ine.gob.es/tramite/consulta_mesas_locales/',
   telefonoCenso: '900 343 232',
-  // Web oficial de la convocatoria (Ministerio del Interior). Comprobar el 29 que es donde salen los resultados.
-  resultados: 'https://www.29neleccionesgenerales.es/',
+  // Resultados oficiales del Ministerio del Interior. Comprobado el 30 nov: el dominio con «www» no resuelve;
+  // los resultados están en este subdominio.
+  resultados: 'https://resultados.29neleccionesgenerales.es/',
   loreg53: `${LOREG}#acincuentaytres`,
   loreg69: `${LOREG}#asesentaynueve`,
   loreg84: `${LOREG}#aochentaycuatro`,
