@@ -1,8 +1,8 @@
 ---
 // Reparto de los 350 escaños del Congreso tras el 29N (fase «después»). Datos en lib/resultados.ts.
-// Dos vistas del mismo dato, a elegir:
-// - Escaño a escaño: un punto por escaño; cada candidatura ocupa una cuña, por orden de escaños.
+// Dos vistas del mismo dato, a elegir (por defecto, bloques):
 // - Bloques: un bloque por candidatura y, por dentro, el reparto de 2023 para comparar.
+// - Escaño a escaño: un punto por escaño; cada candidatura ocupa una cuña, por orden de escaños.
 // La leyenda es también la versión en texto. Al pasar por el gráfico o la leyenda se resalta la candidatura.
 import Solo from './Solo.astro';
 import { solo } from '../../lib/fases';
@@ -59,14 +59,14 @@ const resumen = cands.map((c) => `${c.nombreWeb} ${c.escanos}`).join(', ');
     <h2 class="cond" id="h-congreso">El nuevo<br class="br-g" /> Congreso</h2>
     <p>Cómo quedan repartidos los {R.total} escaños según el escrutinio {R.provisional ? 'provisional' : 'definitivo'} del {R.fuente} ({pct.format(R.escrutado)} % escrutado). {R.provisional ? 'El definitivo lo hacen las juntas electorales en los próximos días y puede mover algún escaño.' : ''}</p>
   </div>
-  <div class="hemi" data-hemi data-modo="puntos">
+  <div class="hemi" data-hemi data-modo="bloques">
     <figure class="hemi-fig">
       <div class="vista hemi-vista" role="group" aria-label="Tipo de gráfico">
-        <button type="button" data-modo-btn="puntos" aria-pressed="true">Escaño a escaño</button>
-        <button type="button" data-modo-btn="bloques" aria-pressed="false">Bloques y 2023</button>
+        <button type="button" data-modo-btn="bloques" aria-pressed="true">Bloques y 2023</button>
+        <button type="button" data-modo-btn="puntos" aria-pressed="false">Escaño a escaño</button>
       </div>
 
-      <div class="hemi-dib hemi-puntos">
+      <div class="hemi-dib hemi-puntos" hidden>
         <svg viewBox={`${-1.04 * E} ${-1.06 * E} ${2.08 * E} ${1.1 * E}`} role="img" aria-label={`Reparto de los ${R.total} escaños del Congreso: ${resumen}. La mayoría absoluta es de ${R.mayoria}.`}>
           <line class="hemi-may" x1="0" x2="0" y1={-(interior - 0.04) * E} y2={-1.05 * E} />
           {grupos.map((ps, i) => (
@@ -79,7 +79,7 @@ const resumen = cands.map((c) => `${c.nombreWeb} ${c.escanos}`).join(', ');
         <div class="hemi-centro" aria-hidden="true"><b class="cond">{R.total}</b><span>escaños</span></div>
       </div>
 
-      <div class="hemi-dib hemi-bloques" hidden>
+      <div class="hemi-dib hemi-bloques">
         <svg viewBox={`${-1.02 * B} ${-1.04 * B} ${2.04 * B} ${1.14 * B}`} role="img" aria-label={`Reparto de los ${R.total} escaños del Congreso por candidatura, en 2026 (${resumen}) y, por dentro, en 2023 (${ant.map((c) => `${c.siglas} ${c.escanos}`).join(', ')}). La mayoría absoluta es de ${R.mayoria}.`}>
           {ahora.map((b, i) => (
             <g data-c={i}>
@@ -107,7 +107,7 @@ const resumen = cands.map((c) => `${c.nombreWeb} ${c.escanos}`).join(', ');
       <figcaption class="hemi-cap">
         <span class="hemi-maytxt"><i aria-hidden="true"></i>Mayoría absoluta: <b>{R.mayoria}</b></span>
         <span>{R.fuente} · {fecha(R.actualizado)}, {hora} · Participación {pct.format(R.participacion)} %</span>
-        <span class="hemi-antes" hidden>Por dentro, las elecciones del {R.anterior.fecha}. Solo en 2023: {soloAntes.map((c, n) => <><i class="sw" style={`background:${c.color}`} aria-hidden="true"></i>{c.siglas} {c.escanos}{n < soloAntes.length - 1 ? ' · ' : ''}</>)}</span>
+        <span class="hemi-antes">Por dentro, las elecciones del {R.anterior.fecha}. Solo en 2023: {soloAntes.map((c, n) => <><i class="sw" style={`background:${c.color}`} aria-hidden="true"></i>{c.siglas} {c.escanos}{n < soloAntes.length - 1 ? ' · ' : ''}</>)}</span>
       </figcaption>
     </figure>
     <ol class="hemi-ley" aria-label="Escaños por candidatura">
@@ -116,7 +116,7 @@ const resumen = cands.map((c) => `${c.nombreWeb} ${c.escanos}`).join(', ');
           <i class="sw" style={`background:${c.color}`} aria-hidden="true"></i>
           {c.href ? <a href={c.href}>{c.nombreWeb}</a> : <span>{c.nombreWeb}</span>}
           <b class="cond">{c.escanos}</b>
-          <small>{pct.format(c.porcentaje)} % · {num.format(c.votos)} votos{c.escanos2023 !== undefined && <span class="hemi-antes" hidden> · {c.escanos2023} en 2023</span>}</small>
+          <small>{pct.format(c.porcentaje)} % · {num.format(c.votos)} votos{c.escanos2023 !== undefined && <span class="hemi-antes"> · {c.escanos2023} en 2023</span>}</small>
         </li>
       ))}
     </ol>
