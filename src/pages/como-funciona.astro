@@ -63,7 +63,7 @@ const nDest = Math.min(...d.partidos.map((p) => d.propuestas.filter((x) => x.dat
       <dl class="rep">
         {d.partidos.map((p) => {
           const r = d.representacion.get(p.id)!;
-          return <div class="rep-f" style={varsPartido(p)}><dt>{p.data.nombre}</dt><dd><b>{r.data.nombreGrupo}.</b> {r.data.explicacion}</dd></div>;
+          return <div class="rep-f" style={varsPartido(p)}><dt>{p.data.nombre}</dt>{' '}<dd><b>{r.data.nombreGrupo}.</b> {r.data.explicacion}</dd></div>;
         })}
       </dl>
       <p id="escanos">Los <b>escaños actuales</b> que mostramos en la portada y en cada ficha son los diputados que cuentan para cada partido en la última votación del Pleno, con estas mismas reglas. Por eso no coinciden siempre con los escaños que logró cada candidatura en 2023: por ejemplo, los partidos que hoy forman el Frente Amplio y Podemos se presentaron juntos en Sumar.</p>

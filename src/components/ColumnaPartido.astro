@@ -19,7 +19,7 @@ const grupos = [
 ---
 <a class="col on-color" href={`/partidos/${p.id}/`} style={`${varsPartido(p)};--i:${orden}`} data-p={p.id}>
   <div class="top">
-    <span class="nm">{p.data.nombre}</span><span class="cd">{p.data.candidatura}</span>
+    <span class="nm">{p.data.nombre}</span>{' '}<span class="cd">{p.data.candidatura}</span>{' '}
     {diputados !== undefined && <span class="dip">{diputados} {diputados === 1 ? 'diputado' : 'diputados'}</span>}
   </div>
   <div class={`col-prog ${p.data.estadoPrograma}`}>

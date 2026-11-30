@@ -11,7 +11,7 @@ const lista = limite ? base.slice(0, limite) : base;
   {lista.map((c) => (
     <li style={c.data.partido ? varsPartido(porId.get(c.data.partido.id)!) : undefined} class:list={{ 'de-partido': c.data.partido }}>
       <time datetime={c.data.fecha.toISOString().slice(0, 10)}>{fecha(c.data.fecha)}</time>
-      <div class="chg-t">{c.data.partido && <b>{porId.get(c.data.partido.id)!.data.nombre}</b>}<span>{c.data.descripcion}</span></div>
+      <div class="chg-t">{c.data.partido && <b>{porId.get(c.data.partido.id)!.data.nombre}</b>}{' '}<span>{c.data.descripcion}</span></div>
     </li>
   ))}
 </ul>

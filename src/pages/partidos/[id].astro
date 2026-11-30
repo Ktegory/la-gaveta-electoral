@@ -38,8 +38,8 @@ const nDelPrograma = programa ? todas.filter((x) => x.data.fuentes.some((r) => r
       <div class="fid">
         <h1 class="cond">{p.data.nombre}</h1>
         <div class="meta">
-          <span>Candidatura: <b>{p.data.candidatura}</b></span>
-          {p.data.lema && <span>Lema: «{p.data.lema}»</span>}
+          <span>Candidatura: <b>{p.data.candidatura}</b></span>{' '}
+          {p.data.lema && <span>Lema: «{p.data.lema}»</span>}{' '}
           {dip && <span>Escaños actuales: <b>{dip.n} {dip.n === 1 ? 'diputado' : 'diputados'}</b> en el Congreso saliente · <a href="/como-funciona/#escanos">cómo los contamos</a></span>}
         </div>
       </div>
@@ -121,7 +121,7 @@ const nDelPrograma = programa ? todas.filter((x) => x.data.fuentes.some((r) => r
             {fuentes.map((f) => (
               <li>
                 <EtiquetaFuente fuente={f} detalle={false} />
-                {f.data.url ? <a href={f.data.url} rel="noopener" target="_blank">{f.data.titulo}</a> : <span>{f.data.titulo} <span class="meta">· enlace pendiente</span></span>}
+                {f.data.url ? <a href={f.data.url} rel="noopener" target="_blank">{f.data.titulo}</a> : <span>{f.data.titulo} <span class="meta">· enlace pendiente</span></span>}{' '}
                 <span class="meta">{[f.data.medio, `${fecha(f.data.fechaPublicacion)} ${f.data.fechaPublicacion.getFullYear()}`, f.data.paginas && `${f.data.paginas} págs.`, `consultada ${fecha(f.data.fechaConsulta)}`].filter(Boolean).join(' · ')}</span>
               </li>
             ))}

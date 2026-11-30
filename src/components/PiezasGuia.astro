@@ -5,7 +5,7 @@ import { PIEZAS } from '../lib/guias';
 ---
 <ul class="gi-lista">
   {PIEZAS.map((g) => (
-    <li><a href={g.href}><span class="gi-ico" aria-hidden="true"><Icono id={g.icono} /></span><b class="cond">{g.titulo}</b><span>{g.texto}</span><span class="arrow" aria-hidden="true">→</span></a></li>
+    <li><a href={g.href}><span class="gi-ico" aria-hidden="true"><Icono id={g.icono} /></span><b class="cond">{g.titulo}</b>{' '}<span>{g.texto}</span><span class="arrow" aria-hidden="true">→</span></a></li>
   ))}
 </ul>
 

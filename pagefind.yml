@@ -1,0 +1,31 @@
+# Pagefind (buscador). Lo indexado es el <main> de cada página (data-pagefind-body en Base.astro).
+# Aquí se excluyen los textos de interfaz que hay dentro: si se indexan, los extractos de los
+# resultados salen con etiquetas y botones pegados («NoPSOE. NoVOX.», «Ver fuenteCompararCopiar enlace…»).
+exclude_selectors:
+  - ".crumbs"          # miga de pan
+  - ".cbar"            # comparador: filtro de partidos, orden, vista y copiar enlace
+  - ".ptg-dd"          # comparador en móvil: desplegable de partidos
+  - ".hd-hist"         # comparador: enlace a «Promesas y hechos»
+  - ".st"              # estado del programa («Con programa», «Avance»…)
+  - ".src"             # etiqueta de la fuente («Programa 29N …»)
+  - ".acts"            # acciones de cada propuesta (ver fuente, comparar, copiar, avisar)
+  - ".vt-votos"        # votaciones: voto de cada partido (Sí/No + nombre)
+  - ".vt-links"        # votaciones: enlaces al texto votado y al voto de cada diputado
+  - ".oth"             # ficha de partido: «Otros partidos» y sus siglas
+  - ".ftabs"           # ficha de partido: pestañas de secciones
+  - ".h2r > a"         # enlace junto a un título («¿Cómo lo elegimos?»)
+  - ".fstat .row"      # ficha de partido: botones de fuentes y web oficial
+  - ".nov-cab"         # novedades: partido y tipo de cambio de cada entrada
+  - ".tema-h .c"       # ficha de partido: número de propuestas junto al tema
+  - ".tema-ver"        # ficha de partido: «Solo este tema →»
+  - ".hv-sig"          # promesas y hechos: siglas pegadas al estado («PSOESe aprobó»)
+  - ".qs"              # lista de temas (cada tema ya tiene su propia página indexada)
+  - "thead"            # cabeceras de tabla («TipoDocumentoPublicado…»)
+  - ".col .go"         # tarjeta de partido: «Abrir ficha →»
+  - ".vp-h"            # voto de una propuesta: título del bloque
+  - ".vp .vc"          # voto de una propuesta: marca Sí/No (ya oculta a lectores de pantalla)
+  - ".hv-fila"         # promesas y hechos: grupos que votaron sí/no/abstención (el resultado queda en .hv-vh)
+  - ".legend"          # leyendas de gráficos (colores de estado)
+  - ".map"             # portada: tabla de propuestas por tema y partido (solo cifras; cada tema y partido tiene su página)
+  - ".hemi-vista"      # portada: conmutador del gráfico de escaños («Bloques y 2023», «Escaño a escaño»)
+  - ".hemi-centro"     # portada: rótulo central del gráfico («350 escaños», «Mayoría 176 escaños»)
